@@ -32,6 +32,47 @@ const sendWithResend = async (to, subject, text) => {
     }
 };
 
+const sendWithBrevo = async (to, subject, text) => {
+    const apiKey = process.env.BREVO_API_KEY;
+    const senderEmail = process.env.BREVO_FROM_EMAIL;
+
+    if (!apiKey || !senderEmail) {
+        console.error("Brevo requires BREVO_API_KEY and BREVO_FROM_EMAIL.");
+        return false;
+    }
+
+    try {
+        const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+            method: "POST",
+            headers: {
+                "api-key": apiKey,
+                "Content-Type": "application/json",
+                Accept: "application/json",
+            },
+            body: JSON.stringify({
+                sender: {
+                    name: process.env.BREVO_FROM_NAME || "ShopNest",
+                    email: senderEmail,
+                },
+                to: [{ email: to }],
+                subject,
+                textContent: text,
+            }),
+            signal: AbortSignal.timeout(10000),
+        });
+
+        if (!response.ok) {
+            console.error(`Brevo email request failed with HTTP ${response.status}.`);
+            return false;
+        }
+
+        return true;
+    } catch (error) {
+        console.error("Brevo email request failed:", error.message);
+        return false;
+    }
+};
+
 const sendWithSmtp = async (to, subject, text) => {
     try {
         const transporter = nodemailer.createTransport({
@@ -61,6 +102,7 @@ const sendWithSmtp = async (to, subject, text) => {
 
 const sendEmail = (to, subject, text) => {
     const provider = (process.env.EMAIL_PROVIDER || "smtp").toLowerCase();
+    if (provider === "brevo") return sendWithBrevo(to, subject, text);
     if (provider === "resend") return sendWithResend(to, subject, text);
     if (provider === "smtp") return sendWithSmtp(to, subject, text);
 
