@@ -1,5 +1,5 @@
 const configuredApiUrl =
-  import.meta.env.VITE_API_URL || "https://shopnest-su9h.onrender.com/api";
+  import.meta.env.VITE_API_URL || "https://shopnest-a94x.onrender.com/api";
 const normalizedApiUrl = configuredApiUrl.replace(/\/+$/, "");
 const API_URL = /\/api$/i.test(normalizedApiUrl)
   ? normalizedApiUrl
