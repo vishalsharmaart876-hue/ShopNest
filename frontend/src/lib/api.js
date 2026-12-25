@@ -1,5 +1,9 @@
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
-
+const configuredApiUrl =
+  import.meta.env.VITE_API_URL || "https://shopnest-su9h.onrender.com/api";
+const normalizedApiUrl = configuredApiUrl.replace(/\/+$/, "");
+const API_URL = /\/api$/i.test(normalizedApiUrl)
+  ? normalizedApiUrl
+  : `${normalizedApiUrl}/api`;
 export async function apiRequest(path, options = {}, token) {
   const headers = {
     ...(options.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
