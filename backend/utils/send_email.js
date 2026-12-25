@@ -62,7 +62,16 @@ const sendWithBrevo = async (to, subject, text) => {
         });
 
         if (!response.ok) {
-            console.error(`Brevo email request failed with HTTP ${response.status}.`);
+            let reason = "";
+            try {
+                const errorBody = await response.json();
+                reason = errorBody.message || errorBody.code || "";
+            } catch {
+                // Keep the HTTP status when Brevo returns a non-JSON response.
+            }
+            console.error(
+                `Brevo email request failed with HTTP ${response.status}${reason ? `: ${reason}` : ""}.`,
+            );
             return false;
         }
 
